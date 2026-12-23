@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OS Scheduling Lab — Introduction</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="inner">
+    <div class="brand"><div class="logo">OS</div> Scheduling Lab</div>
+    <div class="nav-links">
+      <a href="index.html" class="active">Introduction</a>
+      <a href="about-mlfq.html">MLFQ Theory</a>
+      <a href="simulator.html">Simulation</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="hero">
+    <span class="badge">Operating Systems · CPU Scheduling</span>
+    <h1>From Process Scheduling<br>to <span class="grad">Multi-Level Feedback Queues</span></h1>
+    <p>A 3-part interactive course: understand why operating systems need schedulers, learn the design of the classic 3-queue MLFQ algorithm, then run it hands-on in a live, animated simulator.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="about-mlfq.html">Continue to MLFQ Theory →</a>
+      <a class="btn" href="simulator.html">Jump to Simulator</a>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">What this course covers</h2>
+    <p class="section-sub">Three pages, one complete story of how modern operating systems decide which process gets the CPU next.</p>
+    <div class="grid-3">
+      <div class="card">
+        <div class="num">PART 1</div>
+        <div class="icon">📖</div>
+        <h3>Introduction to the Course</h3>
+        <p>What is a process, what is the CPU, and why can't every process simply run at full speed? Scheduling policies, objectives, and the trade-offs every OS makes.</p>
+      </div>
+      <div class="card">
+        <div class="num">PART 2</div>
+        <div class="icon">🧠</div>
+        <h3>Introduction to MLFQ</h3>
+        <p>Why Round Robin and FCFS alone fail, how the Multi-Level Feedback Queue fixes both, and a step-by-step worked trace of Q0 → Q1 → Q2 demotion.</p>
+      </div>
+      <div class="card">
+        <div class="num">PART 3</div>
+        <div class="icon">⚙️</div>
+        <h3>The Simulator</h3>
+        <p>Define your own processes and quanta, run the exact 3-queue MLFQ algorithm, and watch the Gantt chart, queues and log update step by step.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">Why CPU scheduling matters</h2>
+    <p class="section-sub">The CPU is the scarcest shared resource in a computer. Every millisecond it spends choosing the next process is a decision that shows up as perceived speed or sluggishness.</p>
+    <div class="grid-2">
+      <div class="card">
+        <div class="icon">🎯</div>
+        <h3>The goals of a scheduler</h3>
+        <div class="pill-row">
+          <span class="pill">Throughput</span>
+          <span class="pill">CPU Utilization</span>
+          <span class="pill">Average Waiting Time</span>
+          <span class="pill">Average Turnaround Time</span>
+          <span class="pill">Response Time</span>
+          <span class="pill">Fairness</span>
+        </div>
+        <p style="margin-top:12px;">No single policy wins on all of these at once — that tension is the entire reason MLFQ exists.</p>
+      </div>
+      <div class="card">
+        <div class="icon">📊</div>
+        <h3>The classic baselines</h3>
+        <table style="margin-top:8px;">
+          <thead><tr><th>Policy</th><th>Strength</th><th>Weakness</th></tr></thead>
+          <tbody>
+            <tr><td>FCFS</td><td>Simple, fair order</td><td>One long job blocks everyone</td></tr>
+            <tr><td>Round Robin</td><td>Good response time</td><td>Short jobs still starve behind long ones</td></tr>
+            <tr><td>Priority</td><td>Guarantees ordering</td><td>Starvation for low priorities</td></tr>
+            <tr><td><b>MLFQ</b></td><td><b>Adapts all three</b></td><td>Complex; boost needed vs starvation</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">What you will be able to do</h2>
+    <p class="section-sub">By the end of this lab, you can:</p>
+    <div class="grid-3">
+      <div class="card"><h3>✅ Explain</h3><p>why processes, not threads alone, are scheduled, and what "time quantum" means.</p></div>
+      <div class="card"><h3>✅ Trace</h3><p>an MLFQ run by hand: arrivals, quanta, demotions, and final FCFS execution.</p></div>
+      <div class="card"><h3>✅ Compute</h3><p>waiting time, turnaround time and response time for every process.</p></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card" style="text-align:center;">
+      <h3 style="font-size:1.15rem;">Ready to see it move?</h3>
+      <p style="margin:8px 0 18px;">The simulator runs the same algorithm our C reference program implements — new arrivals enter Q0, quanta of 4 and 8, demotion on quantum expiry, FCFS at Q2.</p>
+      <div class="cta-row" style="justify-content:flex-start;">
+        <a class="btn btn-primary" href="about-mlfq.html">Next: MLFQ Theory →</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site">
+    <p>Operating Systems Lab · CPU Scheduling · Multi-Level Feedback Queue</p>
+  </footer>
+</div>
+
+</body>
+</html>

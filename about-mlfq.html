@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MLFQ Theory — Scheduling Lab</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="inner">
+    <div class="brand"><div class="logo">OS</div> Scheduling Lab</div>
+    <div class="nav-links">
+      <a href="index.html">Introduction</a>
+      <a href="about-mlfq.html" class="active">MLFQ Theory</a>
+      <a href="simulator.html">Simulation</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="hero">
+    <span class="badge">Part 2 · The Algorithm</span>
+    <h1>Multi-Level <span class="grad">Feedback Queue</span></h1>
+    <p>One scheduler that behaves like Round Robin for interactive jobs, First-Come-First-Served for long CPU-bound jobs, and adapts automatically — no one has to assign priorities by hand.</p>
+    <div class="cta-row">
+      <a class="btn" href="index.html">← Back</a>
+      <a class="btn btn-primary" href="simulator.html">Try it in the Simulator →</a>
+    </div>
+  </div>
+
+  <!-- The idea -->
+  <div class="section">
+    <h2 class="section-title">The core idea</h2>
+    <p class="section-sub">A single priority queue can't distinguish a quick interactive command from a long batch job. MLFQ solves this by <em>observing</em> each process and moving it between levels of priority.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>📥 New work always starts at the top</h3>
+        <p>Every process that arrives goes to the highest-priority queue (Q0). Until proven otherwise, it is treated as a short, interactive job deserving quick service.</p>
+      </div>
+      <div class="card">
+        <h3>⬇️ Keep missing your quantum? Move down</h3>
+        <p>If a process uses up its full time quantum without finishing, it is <b>demoted</b> one level. Processes that need lots of CPU sink to the bottom; short ones finish quickly at the top.</p>
+      </div>
+      <div class="card">
+        <h3>🏁 Bottom level runs to completion</h3>
+        <p>The lowest queue (Q2) is scheduled First-Come-First-Served: each process runs until it finishes. Long CPU-bound jobs are served fairly, without preemption overhead.</p>
+      </div>
+      <div class="card">
+        <h3>⚖️ Higher levels preempt lower ones</h3>
+        <p>When Q0 receives a new arrival, a running Q1 or Q2 process is preempted and placed <em>behind</em> it. Interactive work always cuts in line.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- The 3-queue diagram -->
+  <div class="section">
+    <h2 class="section-title">Our 3-queue design</h2>
+    <p class="section-sub">The exact configuration our simulator and reference C program use.</p>
+    <div class="card">
+      <div class="queue-diagram">
+        <div class="q-row">
+          <div class="q-head q0h">Q0 <small>Round Robin · quantum 4</small></div>
+          <div class="q-desc"><b>Highest priority.</b> All new processes start here. Gets short slices of 4 time units, so interactive jobs respond quickly. Miss your slice → demoted to Q1.</div>
+        </div>
+        <div class="arrow-row"><span>▼ demoted after 4 units</span></div>
+        <div class="q-row">
+          <div class="q-head q1h">Q1 <small>Round Robin · quantum 8</small></div>
+          <div class="q-desc"><b>Medium priority.</b> Processes that proved they needed more than a short slice. Gets larger slices of 8, reducing context-switch overhead. Miss your slice → demoted to Q2.</div>
+        </div>
+        <div class="arrow-row"><span>▼ demoted after 8 units</span></div>
+        <div class="q-row">
+          <div class="q-head q2h">Q2 <small>FCFS · run to completion</small></div>
+          <div class="q-desc"><b>Lowest priority.</b> Long, CPU-bound jobs. Once here, a process runs until it finishes. New processes do <em>not</em> start here — only demotion reaches Q2.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The rules, formally -->
+  <div class="section">
+    <h2 class="section-title">The precise rules</h2>
+    <p class="section-sub">These are the exact invariants the simulator enforces, matching the reference C program line for line.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Scheduling decisions</h3>
+        <ul style="margin:10px 0 0 18px; color:var(--muted); font-size:.9rem;">
+          <li>Serve the highest-priority <b>non-empty</b> queue: Q0 before Q1 before Q2.</li>
+          <li>Within a queue, processes are served in FIFO order.</li>
+          <li>Q0 and Q1 use their time quanta; Q2 runs each process to completion.</li>
+          <li>When a process exhausts its quantum it is re-inserted one level down.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Per-process metrics</h3>
+        <table style="margin-top:6px;">
+          <thead><tr><th>Metric</th><th>Definition</th></tr></thead>
+          <tbody>
+            <tr><td>Response time</td><td>First slice start − arrival</td></tr>
+            <tr><td>Turnaround time</td><td>Completion − arrival</td></tr>
+            <tr><td>Waiting time</td><td>Turnaround − burst</td></tr>
+            <tr><td>CPU utilization</td><td>(busy time ÷ total time) × 100</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Worked trace -->
+  <div class="section">
+    <h2 class="section-title">A worked trace</h2>
+    <p class="section-sub">Five processes, quanta 4 and 8, no idle gaps. Watch short jobs drain Q0 while long jobs demote and wait.</p>
+    <div class="card">
+      <table style="margin-bottom:16px;">
+        <thead><tr><th>Process</th><th>Arrival</th><th>Burst</th></tr></thead>
+        <tbody>
+          <tr><td>P1</td><td>0</td><td>8</td></tr>
+          <tr><td>P2</td><td>1</td><td>4</td></tr>
+          <tr><td>P3</td><td>2</td><td>9</td></tr>
+          <tr><td>P4</td><td>3</td><td>5</td></tr>
+          <tr><td>P5</td><td>4</td><td>2</td></tr>
+        </tbody>
+      </table>
+
+      <div class="trace-box">
+        <div style="font-size:.72rem; font-weight:800; color:var(--dim); letter-spacing:1px; margin-bottom:10px;">EXECUTION ORDER</div>
+        <div style="margin-bottom:10px;">
+          <span class="trace-seg" style="background:var(--q0)">P1 ·0–4</span>
+          <span class="trace-seg" style="background:var(--q0)">P2 ·4–8</span>
+          <span class="trace-seg" style="background:var(--q0)">P3 ·8–12</span>
+          <span class="trace-seg" style="background:var(--q0)">P4 ·12–16</span>
+          <span class="trace-seg" style="background:var(--q0)">P5 ·16–18</span>
+        </div>
+        <div style="margin-bottom:10px;">
+          <span class="trace-seg" style="background:var(--q1)">P1 ·18–22</span>
+          <span class="trace-seg" style="background:var(--q1)">P3 ·22–27</span>
+          <span class="trace-seg" style="background:var(--q1)">P4 ·27–28</span>
+        </div>
+        <div style="margin-top:14px;" class="trace-scale">
+          0&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;&nbsp;12&nbsp;&nbsp;&nbsp;16&nbsp;&nbsp;&nbsp;18&nbsp;&nbsp;&nbsp;22&nbsp;&nbsp;&nbsp;27&nbsp;&nbsp;&nbsp;28
+        </div>
+      </div>
+
+      <p style="margin-top:14px; font-size:.88rem; color:var(--muted);">
+        <b style="color:var(--text);">What happened:</b> At t=0 P1 starts in Q0. As P2…P5 arrive during P1's slice, they queue in Q0 and take turns. P1, P3 and P4 all burn their Q0 quantum of 4 without finishing, so they are demoted to Q1 (quantum 8). P2 (burst 4) and P5 (burst 2) finish inside their Q0 slice. Once Q0 is empty, the demoted processes finish in Q1. Nobody reaches Q2 here because no process survives a full Q1 quantum — add a 12-unit burst to try it.
+      </p>
+    </div>
+  </div>
+
+  <!-- Pros and cons -->
+  <div class="section">
+    <h2 class="section-title">Strengths and weaknesses</h2>
+    <div class="pros-cons">
+      <div class="card">
+        <h3><span class="ok">✔</span> What MLFQ gets right</h3>
+        <ul>
+          <li><b>Adapts to workload mix.</b> Interactive and batch jobs coexist without tuning.</li>
+          <li><b>Fast response</b> for short jobs; long jobs still complete.</li>
+          <li><b>No priorities to set</b> — behavior emerges from observed CPU-usage.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="no">✕</span> Where it can go wrong</h3>
+        <ul>
+          <li><b>Starvation</b> at Q1/Q2 if Q0 keeps receiving new short jobs — mitigated by periodic <b>priority boost</b>.</li>
+          <li><b>Tunable parameters.</b> Queues, quanta and boost interval all affect fairness.</li>
+          <li><b>Unfairness to CPU-bound work</b> — that's a feature, but it must be understood.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card" style="text-align:center;">
+      <h3 style="font-size:1.15rem;">See the demotions happen live</h3>
+      <p style="margin:8px 0 18px;">Reproduce this trace, change the quanta, add processes, and watch the Gantt chart build step by step.</p>
+      <div class="cta-row" style="justify-content:flex-start;">
+        <a class="btn btn-primary" href="simulator.html">Open the Simulator →</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site">
+    <p>Operating Systems Lab · CPU Scheduling · Multi-Level Feedback Queue</p>
+  </footer>
+</div>
+
+</body>
+</html>
